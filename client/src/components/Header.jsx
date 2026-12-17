@@ -9,19 +9,22 @@ class Header extends Component {
 			case null:
 				return;
 			case false:
-				return (
-					<li>
-						<a href='/auth/github/'>Login With Github</a>
+				return [
+					<li key='github'>
+						<a href='/auth/github'>Login With Github</a>
+					</li>,
+					<li key='google'>
+						<a href='/auth/google'>Login With Google</a>
 					</li>
-				);
+				];
 			default:
 				return [
 					<li key='1'>
 						<Payments />
 					</li>,
-					<li key='3'>Credits: {this.props.auth.credits}</li>,
+					<li key='3'>Credits: {this.props.auth.credits || 0}</li>,
 					<li key='2'>
-						<a href='/api/logout/'>Logout</a>
+						<a href='/api/logout'>Logout</a>
 					</li>
 				];
 		}
