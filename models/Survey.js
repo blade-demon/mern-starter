@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 const { Schema } = mongoose;
 const RecipientSchema = require("./Recipient");
 
-const SurveySchema = new Schema({
+const surveySchema = new Schema({
 	title: String,
 	body: String,
 	subject: String,
@@ -11,10 +11,10 @@ const SurveySchema = new Schema({
 	no: { type: Number, default: 0 },
 	_user: {
 		type: Schema.Types.ObjectId,
-		ref: "User"
+		ref: "users"
 	},
-	dataSent: Date,
+	dateSent: Date,
 	lastResponded: Date
 });
 
-mongoose.model("survey", SurveySchema);
+module.exports = mongoose.model("survey", surveySchema);

@@ -8,6 +8,18 @@
 
 使用 MongoDB，Express, React, Nodejs 技术栈开发的全栈开发环境，代码部署在 Heroku。
 
+# 本地运行
+
+需要 Node.js 22 或更高版本。
+
+```bash
+cp .env.example .env
+npm install
+npm run dev
+```
+
+服务端从 `.env` 读取 MongoDB、Cookie、GitHub、Google 和 Stripe。`.env.example` 里是变量名，不要把密钥写回源码。
+
 # 如何部署
 
 使用 Heroku 部署
