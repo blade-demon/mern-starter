@@ -27,13 +27,13 @@ function loadEnvFile(filePath) {
 			value = value.slice(1, -1);
 		}
 
-		if (!process.env[key]) {
+		if (process.env[key] === undefined) {
 			process.env[key] = value;
 		}
 	}
 }
 
-loadEnvFile(path.join(__dirname, "..", ".env"));
+loadEnvFile(process.env.ENV_FILE_PATH || path.join(__dirname, "..", ".env"));
 
 function required(name) {
 	const value = process.env[name];
@@ -50,10 +50,11 @@ function optional(name) {
 module.exports = {
 	port: Number(process.env.PORT) || 5000,
 	isProduction: process.env.NODE_ENV === "production",
+	appUrl: optional("APP_URL"),
 	mongoURI: required("MONGO_URI"),
 	cookieKey: required("COOKIE_KEY"),
-	githubClientID: required("GITHUB_CLIENT_ID"),
-	githubClientSecret: required("GITHUB_CLIENT_SECRET"),
+	githubClientID: optional("GITHUB_CLIENT_ID"),
+	githubClientSecret: optional("GITHUB_CLIENT_SECRET"),
 	googleClientID: optional("GOOGLE_CLIENT_ID"),
 	googleClientSecret: optional("GOOGLE_CLIENT_SECRET"),
 	stripeSecretKey: optional("STRIPE_SECRET_KEY")

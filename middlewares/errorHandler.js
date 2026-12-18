@@ -1,6 +1,5 @@
-function redact(message) {
-	return String(message).replace(/\/\/[^@\s/]+@/g, "//");
-}
+const config = require("../config/env");
+const redact = require("../lib/redact");
 
 module.exports = (err, req, res, next) => {
 	if (res.headersSent) {
@@ -9,7 +8,7 @@ module.exports = (err, req, res, next) => {
 
 	const status = err.status || err.statusCode || 500;
 	if (status >= 500) {
-		console.error(redact(err && err.stack ? err.stack : err));
+		console.error(redact(err && err.stack ? err.stack : err, config.mongoURI));
 	}
 
 	res.status(status).json({

@@ -12,6 +12,31 @@ require("./services/passport");
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
+function attachSessionCallbacks(session) {
+	if (!session) {
+		return;
+	}
+	if (!session.regenerate) {
+		Object.defineProperty(session, "regenerate", {
+			configurable: true,
+			value(callback) {
+				for (const key of Object.keys(session)) {
+					delete session[key];
+				}
+				callback();
+			}
+		});
+	}
+	if (!session.save) {
+		Object.defineProperty(session, "save", {
+			configurable: true,
+			value(callback) {
+				callback();
+			}
+		});
+	}
+}
+
 function createApp() {
 	const app = express();
 
@@ -23,12 +48,7 @@ function createApp() {
 		})
 	);
 	app.use((req, res, next) => {
-		if (req.session && !req.session.regenerate) {
-			req.session.regenerate = callback => callback();
-		}
-		if (req.session && !req.session.save) {
-			req.session.save = callback => callback();
-		}
+		attachSessionCallbacks(req.session);
 		next();
 	});
 	app.use(passport.initialize());
@@ -44,7 +64,7 @@ function createApp() {
 
 	if (config.isProduction) {
 		app.use(express.static("client/build"));
-		app.get("*", (req, res) => {
+		app.get("/{*splat}", (req, res) => {
 			res.sendFile(path.resolve(__dirname, "client", "build", "index.html"));
 		});
 	}

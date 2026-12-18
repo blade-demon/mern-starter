@@ -1,17 +1,14 @@
 const mongoose = require("mongoose");
 const config = require("./config/env");
 const createApp = require("./app");
-
-function redact(error) {
-	const message = error && error.message ? error.message : String(error);
-	return config.mongoURI ? message.split(config.mongoURI).join("[mongo]") : message;
-}
+const redact = require("./lib/redact");
 
 async function start() {
 	try {
 		await mongoose.connect(config.mongoURI);
 	} catch (error) {
-		console.error(`Failed to connect to MongoDB: ${redact(error)}`);
+		const message = error && error.message ? error.message : String(error);
+		console.error(`Failed to connect to MongoDB: ${redact(message, config.mongoURI)}`);
 		process.exit(1);
 	}
 

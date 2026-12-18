@@ -30,17 +30,19 @@ function oauthVerify(provider) {
 	};
 }
 
-passport.use(
-	new GithubStrategy(
-		{
-			clientID: config.githubClientID,
-			clientSecret: config.githubClientSecret,
-			callbackURL: "/auth/github/callback",
-			proxy: true
-		},
-		oauthVerify("github")
-	)
-);
+if (config.githubClientID && config.githubClientSecret) {
+	passport.use(
+		new GithubStrategy(
+			{
+				clientID: config.githubClientID,
+				clientSecret: config.githubClientSecret,
+				callbackURL: "/auth/github/callback",
+				proxy: true
+			},
+			oauthVerify("github")
+		)
+	);
+}
 
 if (config.googleClientID && config.googleClientSecret) {
 	passport.use(
@@ -55,5 +57,3 @@ if (config.googleClientID && config.googleClientSecret) {
 		)
 	);
 }
-
-module.exports = passport;

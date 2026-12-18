@@ -5,20 +5,33 @@ const config = require("../config/env");
 const oauthRouter = express.Router();
 const sessionRouter = express.Router();
 
-function requireGoogle(req, res, next) {
-	if (!config.googleClientID || !config.googleClientSecret) {
-		return res.status(503).send({ error: "Google login is not configured" });
-	}
-	next();
+function requireOAuth(label, isConfigured) {
+	return (req, res, next) => {
+		if (!isConfigured()) {
+			return res.status(503).send({ error: `${label} login is not configured` });
+		}
+		next();
+	};
 }
+
+const requireGithub = requireOAuth(
+	"GitHub",
+	() => Boolean(config.githubClientID && config.githubClientSecret)
+);
+const requireGoogle = requireOAuth(
+	"Google",
+	() => Boolean(config.googleClientID && config.googleClientSecret)
+);
 
 oauthRouter.get(
 	"/github",
+	requireGithub,
 	passport.authenticate("github", { scope: ["read:user"] })
 );
 
 oauthRouter.get(
 	"/github/callback",
+	requireGithub,
 	passport.authenticate("github", { failureRedirect: "/" }),
 	(req, res) => res.redirect("/surveys")
 );

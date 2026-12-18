@@ -2,13 +2,21 @@ const Survey = require("../models/Survey");
 const httpError = require("../lib/httpError");
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const SURVEY_COST = 1;
 
 function parseRecipients(recipients) {
-	const raw = Array.isArray(recipients)
-		? recipients
-		: String(recipients || "").split(",");
+	if (typeof recipients !== "string") {
+		return [];
+	}
 
-	return raw.map(email => String(email).trim()).filter(Boolean);
+	return recipients
+		.split(",")
+		.map(email => email.trim())
+		.filter(Boolean);
+}
+
+async function listSurveys(user) {
+	return Survey.find({ _user: user.id }).select({ recipients: false });
 }
 
 async function createSurvey(user, input) {
@@ -26,7 +34,11 @@ async function createSurvey(user, input) {
 		throw httpError(400, "recipients must be valid email addresses");
 	}
 
-	return Survey.create({
+	if ((user.credits || 0) < SURVEY_COST) {
+		throw httpError(403, "Not enough credits");
+	}
+
+	const survey = await Survey.create({
 		title,
 		subject,
 		body,
@@ -34,6 +46,10 @@ async function createSurvey(user, input) {
 		_user: user.id,
 		dateSent: Date.now()
 	});
+
+	user.credits -= SURVEY_COST;
+	await user.save();
+	return survey;
 }
 
-module.exports = { createSurvey };
+module.exports = { createSurvey, listSurveys };
